@@ -38,10 +38,14 @@ mkdir -p "$OUT"
 git archive "$SHA" | tar -x -C "$OUT"
 
 fail=0
-for p in bench tests docs/plans docs/specs .github scripts uv.lock; do
+for p in bench tests docs/plans docs/specs .github .githooks uv.lock; do
   [[ ! -e "$OUT/$p" ]] || { echo "error: $p is in the release tree" >&2; fail=1; }
 done
-for p in .claude-plugin/plugin.json hooks skills/swarm/scripts/superlite-cli package.json docs/mvp-flow.md; do
+for p in .claude-plugin/plugin.json .codex-plugin/plugin.json .pi/extensions/superlite.ts \
+         hooks/hooks-codex.json hooks/record-reply hooks/session-start \
+         scripts/superlite-session scripts/codex-session-start.py \
+         skills/using-superlite/SKILL.md skills/swarm/scripts/superlite-cli \
+         package.json docs/mvp-flow.md; do
   [[ -e "$OUT/$p" ]] || { echo "error: $p is missing from the release tree" >&2; fail=1; }
 done
 [[ $fail -eq 0 ]] || exit 1

@@ -7,10 +7,12 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
-LEFT_OUT = ["bench/", "tests/", "docs/plans/", "docs/specs/", ".github/", ".githooks/", "scripts/", "uv.lock"]
+LEFT_OUT = ["bench/", "tests/", "docs/plans/", "docs/specs/", ".github/", ".githooks/", "uv.lock"]
 SHIPPED = [".claude-plugin/plugin.json", "hooks/session-start", "skills/swarm/scripts/superlite-cli",
            "docs/mvp-flow.md", "docs/sessions.md", "docs/feature-flow.md", "docs/benchmark-report.md",
-           "python/superlite/__init__.py", "package.json", "README.md"]
+           "python/superlite/__init__.py", "package.json", "README.md", "scripts/superlite-session",
+           "scripts/codex-session-start.py", "hooks/hooks-codex.json", "hooks/record-reply",
+           ".pi/extensions/superlite.ts"]
 
 
 @pytest.fixture(scope="module")
@@ -36,4 +38,4 @@ def test_runtime_paths_ship(archived, path):
 def test_marketplace_installs_superlite_from_release_branch():
     m = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
     entry = next(p for p in m["plugins"] if p["name"] == "superlite")
-    assert entry["source"] == {"source": "github", "repo": "iha2/superlite", "ref": "release"}
+    assert entry["source"] == {"source": "github", "repo": "mahmoudimus/superlite", "ref": "release"}
