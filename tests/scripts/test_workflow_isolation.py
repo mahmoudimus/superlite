@@ -6,6 +6,9 @@ import subprocess
 from test_plan_tools import SCRIPTS, run
 
 ROOT = SCRIPTS.parents[2]
+# Windows System32 can resolve bare bash to WSL before Git Bash.
+_GIT_BASH = r"C:\Program Files\Git\bin\bash.exe"
+BASH = _GIT_BASH if os.name == "nt" and os.path.isfile(_GIT_BASH) else "bash"
 
 
 def test_run_preserves_project_plugin_settings(tmp_path, monkeypatch):
@@ -32,7 +35,7 @@ def test_prompt_bridge_requires_a_real_reply_after_the_plan(tmp_path):
 
     def submit(prompt):
         subprocess.run(
-            ["bash", str(ROOT / "hooks" / "record-reply")],
+            [BASH, str(ROOT / "hooks" / "record-reply")],
             cwd=tmp_path,
             input=json.dumps({"cwd": str(tmp_path), "prompt": prompt}),
             text=True,
@@ -51,7 +54,7 @@ def test_reply_bridge_does_not_treat_a_codex_subagent_prompt_as_human(tmp_path):
     state.mkdir()
     (state / "orchestrator.json").write_text('{"mode":"human","approved":false}')
     subprocess.run(
-        ["bash", str(ROOT / "hooks" / "record-reply")],
+        [BASH, str(ROOT / "hooks" / "record-reply")],
         cwd=tmp_path,
         input=json.dumps({"cwd": str(tmp_path), "prompt": "approve", "agent_id": "child-1"}),
         text=True,
@@ -68,7 +71,7 @@ def test_reply_bridge_stops_at_a_nested_linked_worktree(tmp_path):
     checkout.mkdir(parents=True)
     (checkout / ".git").write_text("gitdir: /test/linked-worktree\n")
     subprocess.run(
-        ["bash", str(ROOT / "hooks" / "record-reply")],
+        [BASH, str(ROOT / "hooks" / "record-reply")],
         cwd=checkout,
         input=json.dumps({"cwd": str(checkout), "prompt": "approve"}),
         text=True,
