@@ -99,7 +99,8 @@ def test_no_network_nudge(world):
     env, home, claude, proj, start = world
     url, stop = start()
     login(env, proj, url)
-    (home / "attach.json").write_text(json.dumps({"run": "login_fix", "id": "t_1"}))
+    (home / "attach").mkdir()
+    (home / "attach" / "s1.json").write_text(json.dumps({"run": "login_fix", "id": "t_1"}))
     stop()
     out = hook(env, proj, ">> hi")
     assert out.returncode == 0
