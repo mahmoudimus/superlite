@@ -41,6 +41,8 @@ if ! [[ $oj =~ $re_unappr ]]; then
 fi
 
 pjstr prompt; text="$REPLY"
+# A legacy forwarding prefix must never count as approval of a local plan.
+[[ $text =~ ^[[:space:]]*">>" ]] && return 0
 # bash 3.2 (stock macOS) has neither ${var,,} nor $'\u': tr, and the curly quotes as UTF-8 bytes.
 lc="$(printf '%s' "$text" | LC_ALL=C tr '[:upper:]' '[:lower:]')"
 lc="${lc//$'\xe2\x80\x99'/\'}"; lc="${lc//$'\xe2\x80\x98'/\'}"

@@ -18,10 +18,16 @@ escape_for_json() {
     printf '%s' "$s"
 }
 
-# Interpreter for the helper scripts: $SUPERLITE_PYTHON, else python, else python3 (builtin probe, no spawn).
+# Respect the override. On macOS, python may still be Python 2. Keep python first on Windows to avoid Store aliases.
 py="${SUPERLITE_PYTHON:-}"
 if [ -z "$py" ]; then
-  if command -v python >/dev/null 2>&1; then py=python; else py=python3; fi
+  if [[ $OSTYPE == darwin* ]] && command -v python3 >/dev/null 2>&1; then
+    py=python3
+  elif command -v python >/dev/null 2>&1; then
+    py=python
+  else
+    py=python3
+  fi
 fi
 
 # Which superlite session (slug, branch, worktree) this checkout is, when sessions are registered.
