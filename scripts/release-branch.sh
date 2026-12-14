@@ -41,7 +41,11 @@ fail=0
 for p in bench tests docs/plans docs/specs .github .githooks uv.lock; do
   [[ ! -e "$OUT/$p" ]] || { echo "error: $p is in the release tree" >&2; fail=1; }
 done
-for p in .claude-plugin/plugin.json .codex-plugin/plugin.json .pi/extensions/superlite.ts \
+for p in "$OUT"/skills/swarm/scripts/{cloud,factory}*.py \
+         "$OUT"/commands/{attach,detach,give,runs,watch,factory,send}.md; do
+  [[ ! -e "$p" && ! -L "$p" ]] || { echo "error: retired integration in release tree: $p" >&2; fail=1; }
+done
+for p in .agents/plugins/marketplace.json .claude-plugin/plugin.json .codex-plugin/plugin.json .pi/extensions/superlite.ts \
          hooks/hooks-codex.json hooks/record-reply hooks/session-start \
          scripts/superlite-session scripts/codex-session-start.py \
          skills/using-superlite/SKILL.md skills/swarm/scripts/superlite-cli \
@@ -59,7 +63,7 @@ fi
 
 IDX=$(mktemp)
 rm -f "$IDX"
-GIT_INDEX_FILE="$IDX" git --work-tree="$OUT" add -A .
+GIT_INDEX_FILE="$IDX" git -c core.excludesFile=/dev/null --work-tree="$OUT" add -A .
 TREE=$(GIT_INDEX_FILE="$IDX" git write-tree)
 rm -f "$IDX"
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import http.client
+import inspect
 import json
 import os
 import re
@@ -134,6 +135,21 @@ def parse_probe_entry(text: str) -> dict[str, str]:  # O(m) total
     return out
 
 
+def _loopback_host(host: str) -> str:
+    """Treat the probe server's advertised address as untrusted. Never resolve DNS."""
+    import ipaddress
+    if not isinstance(host, str) or "%" in host:
+        raise ValueError("probe requires a loopback host")
+    if host.lower() in ("", "localhost"):
+        return "127.0.0.1"
+    address = ipaddress.ip_address(host)
+    if address.is_unspecified:
+        return "::1" if address.version == 6 else "127.0.0.1"
+    if not address.is_loopback:
+        raise ValueError("probe requires a loopback host")
+    return str(address)
+
+
 class ServerHandle:
     """A real server in its own process (own PID), port 0; killed by PID in close()."""
 
@@ -164,7 +180,7 @@ class ServerHandle:
             self.error = "server did not start" + (f": {tail}" if tail else "")
 
     def request(self, method: str, path: str, body) -> tuple[int, bytes]:  # O(response size) + network round trip
-        host = self.info["host"] if self.info["host"] not in ("", "0.0.0.0") else "127.0.0.1"
+        host = _loopback_host(self.info["host"])
         conn = http.client.HTTPConnection(host, self.info["port"], timeout=10)
         try:
             data = None if body is None else json.dumps(body).encode()
@@ -457,7 +473,7 @@ import http.client
 import threading
 
 _SERVERS = {}
-''' + _SERVE_SNIPPET + '''
+''' + inspect.getsource(_loopback_host) + _SERVE_SNIPPET + '''
 
 def _server(package=None):
     e = _entry("serve", package)
@@ -487,7 +503,7 @@ def request(method, path, body=None, package=None, timeout=10):
     """Server entry: one shared server per process on port 0; returns (status, json-or-text)."""
     srv = _server(package)
     host, port = srv.server_address[:2]
-    conn = http.client.HTTPConnection(host if host not in ("", "0.0.0.0") else "127.0.0.1", port, timeout=timeout)
+    conn = http.client.HTTPConnection(_loopback_host(host), port, timeout=timeout)
     try:
         if body is None or isinstance(body, bytes):
             data = body
